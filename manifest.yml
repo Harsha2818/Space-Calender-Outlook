@@ -1,0 +1,162 @@
+
+modules:
+  jira:globalPage:
+    - key: space-calendar-hello-world-global-page
+      resource: main
+      resolver:
+        function: resolver
+      title: space-calendar
+      layout: blank
+
+  function:
+    - key: resolver
+      handler: index.handler
+      providers:
+        auth:
+          - google
+          - microsoft
+
+providers:
+  auth:
+    - key: microsoft
+      name: Microsoft Outlook
+      type: oauth2
+      # Replace this placeholder with the Entra app's Application (client) ID.
+      clientId: 8b170a33-e570-4c6b-81ff-1f3de45a08bf
+      # 8b170a33-e570-4c6b-81ff-1f3de45a08bf?
+      # pkce: true
+      scopes:
+        - User.Read
+        - Calendars.ReadWrite
+        # - offline_access
+
+      remotes:
+        - microsoft-login
+        - microsoft-graph
+
+      bearerMethod: authorization-header
+
+      actions:
+        authorization:
+          remote: microsoft-login
+          path: /common/oauth2/v2.0/authorize 
+          # path: /consumers/oauth2/v2.0/authorize --> for personal Microsoft accounts only
+
+        exchange:
+          remote: microsoft-login
+          path: /common/oauth2/v2.0/token
+          useBasicAuth: true
+
+        refreshToken:
+          remote: microsoft-login
+          path: /common/oauth2/v2.0/token
+          useBasicAuth: true
+
+        retrieveProfile:
+          remote: microsoft-graph
+          path: /v1.0/me
+          resolvers:
+            id: id
+            displayName: displayName
+
+    - key: google
+      name: Google Calendar
+      type: oauth2
+
+      clientId: 5274293899-jcgocjq207is6qh9ihdtlmb85brte3rn.apps.googleusercontent.com
+
+      scopes:
+        - https://www.googleapis.com/auth/calendar.app.created
+        - https://www.googleapis.com/auth/userinfo.email
+
+      remotes:
+        - google-apis
+        - google-account
+        - google-oauth
+
+      bearerMethod: authorization-header
+
+      actions:
+        authorization:
+          remote: google-account
+          path: /o/oauth2/v2/auth
+          queryParameters:
+            access_type: offline
+            prompt: consent
+
+        exchange:
+          remote: google-oauth
+          path: /token
+
+        refreshToken:
+          remote: google-oauth
+          path: /token
+
+        revokeToken:
+          remote: google-oauth
+          path: /revoke
+
+        retrieveProfile:
+          remote: google-apis
+          path: /userinfo/v2/me
+          resolvers:
+            id: id
+            displayName: email
+
+
+remotes:
+  - key: google-apis
+    baseUrl: https://www.googleapis.com
+    operations:
+      - fetch
+
+  - key: google-account
+    baseUrl: https://accounts.google.com
+    operations:
+      - fetch
+
+  - key: google-oauth
+    baseUrl: https://oauth2.googleapis.com
+    operations:
+      - fetch
+
+  - key: microsoft-graph
+    baseUrl: https://graph.microsoft.com
+    operations:
+      - fetch
+
+  - key: microsoft-login
+    baseUrl: https://login.microsoftonline.com
+    operations:
+      - fetch
+
+  - key: calendar-backend
+    baseUrl: https://kernel-legacy-atom-vitamins.trycloudflare.com
+    operations:
+      - fetch
+
+resources:
+  - key: main
+    path: static/hello-world/build
+
+app:
+  # id: ari:cloud:ecosystem::app/30062119-958d-4404-8cc9-82ab99e0ae76
+  id: ari:cloud:ecosystem::app/8c45042c-5bd4-4138-a228-13cef7a9fbf6
+  runtime:
+    name: nodejs22.x
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - storage:app
+
+  external:
+    fetch:
+      backend:
+        - remote: google-apis
+        - remote: google-account
+        - remote: google-oauth
+        - remote: microsoft-graph
+        - remote: microsoft-login
+        - remote: calendar-backend

@@ -1,0 +1,18 @@
+
+# Exclude separate Node.js backend
+calender/calendar-sync-backend/
+
+# Dependencies
+**/node_modules/
+
+# Environment files and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+**/*.log
+
+# Build and temporary files
+**/.DS_Store
+**/Thumbs.db

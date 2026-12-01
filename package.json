@@ -1,0 +1,14 @@
+{
+  "name": "space-calendar-jira",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "build": "npm --prefix static/hello-world run build"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/kvs": "^1.6.5",
+    "@forge/resolver": "^1.8.0"
+  }
+}
